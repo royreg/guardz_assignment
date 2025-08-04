@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { ScrapingService } from './scraping.service';
 import { UrlGroupService } from './url-group.service';
+import { UrlGroupDto } from './dto/url-group.dto';
 
 @Controller('url-group')
 export class UrlGroupController {
@@ -13,7 +14,7 @@ export class UrlGroupController {
 	}
 
 	@Post(":groupName")
-	create(@Body() body: { urls: string[] },@Param('groupName') groupName: string) {
+	create(@Body() body: UrlGroupDto,@Param('groupName') groupName: string) {
 	return this.urlGroupService.collectAndPersistGroup(body.urls, groupName);
 	}
 }

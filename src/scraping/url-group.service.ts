@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { UrlGroup } from './urlgroup.entity';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -16,6 +16,10 @@ export class UrlGroupService {
 		) {}
 
 	async createUrlGroup(name: string, urls: Url[]) {
+		let group = await this.urGrouplRepo.findOne({ where: { name } });
+		if (group) {
+			throw new BadRequestException(`UrlGroup with name ${name} already exists`);
+		}
 		const urlGroup = this.urGrouplRepo.create({ name });
 		urlGroup.urls = urls; 
 		return this.urGrouplRepo.save(urlGroup);
@@ -27,8 +31,8 @@ export class UrlGroupService {
 	
 	async collectAndPersistGroup(urls: string[], groupKey: string): Promise<UrlGroup> {
 		const createdUrls = await this.urlService.createUrls(urls);
-		const urlGroup = this.urGrouplRepo.create({ name: groupKey, urls: createdUrls });
-		return this.urGrouplRepo.save(urlGroup);
+		return this.createUrlGroup(groupKey, createdUrls);
+		
 	}
 			
 }
