@@ -19,7 +19,9 @@
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "migration:generate": "typeorm-ts-node-commonjs migration:generate src/migrations/Init -d ormconfig.ts",
-    "migration:run": "typeorm-ts-node-commonjs migration:run -d ormconfig.ts"
+    "migration:run": "typeorm-ts-node-commonjs migration:run -d ormconfig.ts",
+    "db:init": "ts-node scripts/init_db.ts",
+    "db:docker:init": "bash scripts/run_db_containerized.sh"
   },
   "dependencies": {
     "@nestjs/axios": "^4.0.1",
@@ -47,6 +49,7 @@
     "@types/express": "^5.0.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^22.17.0",
+    "@types/pg": "^8.15.5",
     "@types/supertest": "^6.0.2",
     "eslint": "^9.32.0",
     "eslint-config-prettier": "^10.0.1",
