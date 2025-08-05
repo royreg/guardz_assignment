@@ -37,10 +37,16 @@ describe('AppController (e2e)', () => {
   });
 
   it('should return 400 for payload without urls ', () => {
-    return request(app.getHttpServer()).post('/url-group/test').expect(400);
+    return request(app.getHttpServer()).post('/url-groups/test').expect(400);
   });
 
-  it('should return 200 for  creating url group,Happy Path ', () => {
+  it('should return 404 for trying to get urlgroup that doesnt exists ', () => {
+    return request(app.getHttpServer())
+      .get('/url-groups/not_exists')
+      .expect(404);
+  });
+
+  it('should return 200 for  creating url group,single url Happy Path ', () => {
     getMock.mockReturnValue(
       of({
         data: 'mock content for testing',
@@ -49,7 +55,7 @@ describe('AppController (e2e)', () => {
     );
 
     return request(app.getHttpServer())
-      .post('/url-group/test')
+      .post('/url-groups/test')
       .send({ urls: ['http://example.com'] })
       .expect(201)
       .expect((res) => {
@@ -62,15 +68,54 @@ describe('AppController (e2e)', () => {
         );
       });
   });
-  it('should return 404 for trying to get urlgroup that doesnt exists ', () => {
+
+  it('should return 200 for creating url group with multiple urls ', () => {
+    getMock.mockReturnValue(
+      of({
+        data: 'mock content for testing',
+        status: 200,
+      }),
+    );
+
     return request(app.getHttpServer())
-      .get('/url-group/not_exists')
-      .expect(404);
+      .post('/url-groups/test2')
+      .send({ urls: ['http://example.com', 'https://testing.com'] })
+      .expect(201)
+      .expect((res) => {
+        expect(res.body).toHaveProperty('name', 'test2');
+        expect(res.body).toHaveProperty('urls');
+        expect(res.body.urls.length).toBe(2);
+        expect(res.body.urls[0]).toHaveProperty(
+          'content',
+          'mock content for testing',
+        );
+      });
   });
+
   it('should return 400 for trying to create a group that already exists ', () => {
     // This test relis on sequential execution of tests, as the group 'test' is created in the previous test
     return request(app.getHttpServer())
-      .post('/url-group/test')
+      .post('/url-groups/test')
+      .send({ urls: ['http://new.com'] })
+      .expect(400);
+  });
+
+  it('should return 200 for listing all url groups', () => {
+    return request(app.getHttpServer())
+      .get('/url-groups')
+      .expect(200)
+      .expect((res) => {
+        expect(res.body).toBeInstanceOf(Array);
+        expect(res.body.length).toBe(2);
+        expect(res.body[0]).toHaveProperty('name', 'test');
+        expect(res.body[1]).toHaveProperty('name', 'test2');
+      });
+  });
+
+  it('should return 400 for trying to create a group that already exists ', () => {
+    // This test relis on sequential execution of tests, as the group 'test' is created in the previous test
+    return request(app.getHttpServer())
+      .post('/url-groups/test')
       .send({ urls: ['http://new.com'] })
       .expect(400);
   });

@@ -18,6 +18,11 @@ export class UrlGroupService {
     private readonly urlService: UrlService,
   ) {}
 
+  async listAll() {
+    return this.urGrouplRepo.find({
+      relations: ['urls'],
+    });
+  }
   async createUrlGroup(name: string, urls: Url[]) {
     let group = await this.urGrouplRepo.findOne({ where: { name } });
     if (group) {
