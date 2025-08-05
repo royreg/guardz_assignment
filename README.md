@@ -24,6 +24,19 @@ npm install
 
 ## Environment Setup
 
+### Quick run:
+
+ ### local execution:
+```bash
+$ npm run db:docker:init
+$ npm run start:dev
+```
+
+### docker-compose deployment:
+```bash
+npm run start:docker-compose
+```
+
 based on values in  `.env` file.
 
 ## Database Setup
@@ -99,6 +112,7 @@ npm run test:cov
 - PostgreSQL
 - Jest
 - TypeScript
+- pg-mem ( in memory pg instance for testing)
 
 ## License
 
