@@ -1,13 +1,15 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { ValidationPipe } from '@nestjs/common';
-import morgan from 'morgan';
+
+import { init_app } from './init_app';
+
+
 
 async function bootstrap() {
 	const app = await NestFactory.create(AppModule);
-	app.useGlobalPipes(new ValidationPipe());
+	
+	init_app(app);
 
-	app.use(morgan('combined'));
 	await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();

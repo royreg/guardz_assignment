@@ -5,16 +5,16 @@ import { UrlGroupDto } from './dto/url-group.dto';
 
 @Controller('url-group')
 export class UrlGroupController {
-	constructor(private readonly urlGroupService: UrlGroupService) {}
-	
+	constructor(private readonly urlGroupService: UrlGroupService) { }
+
 
 	@Get(":groupName")
 	getAll(@Param('groupName') groupName: string) {
-	return this.urlGroupService.findUrlGroupByName(groupName);
+		return this.urlGroupService.findUrlGroupByName(groupName);
 	}
 
 	@Post(":groupName")
-	create(@Body() body: UrlGroupDto,@Param('groupName') groupName: string) {
-	return this.urlGroupService.collectAndPersistGroup(body.urls, groupName);
+	create(@Body() body: UrlGroupDto, @Param('groupName') groupName: string) {
+		return this.urlGroupService.collectAndPersistGroup(body.urls, groupName);
 	}
 }
