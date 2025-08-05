@@ -40,7 +40,7 @@ describe('AppController (e2e)', () => {
     return request(app.getHttpServer()).post('/url-group/test').expect(400);
   });
 
-  it('should return 200 for  creating url group ', () => {
+  it('should return 200 for  creating url group,Happy Path ', () => {
     getMock.mockReturnValue(
       of({
         data: 'mock content for testing',
@@ -61,5 +61,13 @@ describe('AppController (e2e)', () => {
           'mock content for testing',
         );
       });
+  });
+
+  it('should return 400 for trying to create a group that already exists ', () => {
+	// This test relis on sequential execution of tests, as the group 'test' is created in the previous test
+    return request(app.getHttpServer())
+      .post('/url-group/test')
+      .send({ urls: ['http://new.com'] })
+      .expect(400);
   });
 });
