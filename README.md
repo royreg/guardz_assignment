@@ -62,8 +62,9 @@ npm run start:prod
 
 ### URL Groups
 
-- `GET /url-group/:groupName` - Get a URL group by name
-- `POST /url-group/:groupName` - Create a new URL group
+- `GET /url-groups/:groupName` - Get a URL group by name
+- `GET /url-groups` - list all existing URL groups
+- `POST /url-groups/:groupName` - Create a new URL group
   ```json
   {
     "urls": ["https://example.com", "https://example.org"]
