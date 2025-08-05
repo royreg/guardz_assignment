@@ -7,8 +7,7 @@ export class Url {
 
   @Column()
   href: string;
-  
-  @Column("text")
-  content: string;
 
+  @Column('text')
+  content: string;
 }

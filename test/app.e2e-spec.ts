@@ -10,54 +10,56 @@ import { init_app } from '../src/init_app';
 import { of } from 'rxjs';
 
 describe('AppController (e2e)', () => {
-	let app: INestApplication<App>;
-	let httpServiceMock: Partial<HttpService>;
-	let getMock: jest.Mock;
+  let app: INestApplication<App>;
+  let httpServiceMock: Partial<HttpService>;
+  let getMock: jest.Mock;
 
+  beforeAll(async () => {
+    const dataSource = await createInMemoryDataSource();
 
-	beforeAll(async () => {
-		const dataSource = await createInMemoryDataSource();
+    getMock = jest.fn();
+    httpServiceMock = {
+      get: getMock,
+    };
 
-		getMock = jest.fn(); 
-		httpServiceMock = {
-			get: getMock,
-		};
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    })
+      .overrideProvider(HttpService)
+      .useValue(httpServiceMock)
+      .overrideProvider(getDataSourceToken())
+      .useValue(dataSource)
+      .compile();
 
-		const moduleFixture: TestingModule = await Test.createTestingModule({
-			imports: [AppModule],
-		})
-		.overrideProvider(HttpService)
-		.useValue(httpServiceMock)
-		.overrideProvider(getDataSourceToken())
-      	.useValue(dataSource)
-		.compile();
+    app = moduleFixture.createNestApplication();
+    init_app(app);
+    await app.init();
+  });
 
-		app = moduleFixture.createNestApplication();
-		init_app(app);
-		await app.init();
-	});
+  it('should return 400 for payload without urls ', () => {
+    return request(app.getHttpServer()).post('/url-group/test').expect(400);
+  });
 
-	it('should return 400 for payload without urls ', () => {
-		return request(app.getHttpServer())
-			.post('/url-group/test')
-			.expect(400)
-	});
+  it('should return 200 for  creating url group ', () => {
+    getMock.mockReturnValue(
+      of({
+        data: 'mock content for testing',
+        status: 200,
+      }),
+    );
 
-	it('should return 200 for  creating url group ', () => {
-		getMock.mockReturnValue(of({
-			data: "mock content for testing",
-			status: 200,
-		}));
-
-		return request(app.getHttpServer())
-			.post('/url-group/test')
-			.send({urls: ["http://example.com"]})
-			.expect(201)
-			.expect((res) => {
-				expect(res.body).toHaveProperty('name', 'test');
-				expect(res.body).toHaveProperty('urls');
-				expect(res.body.urls.length).toBe(1);
-				expect(res.body.urls[0]).toHaveProperty('content', 'mock content for testing');
-			});	
-	});
+    return request(app.getHttpServer())
+      .post('/url-group/test')
+      .send({ urls: ['http://example.com'] })
+      .expect(201)
+      .expect((res) => {
+        expect(res.body).toHaveProperty('name', 'test');
+        expect(res.body).toHaveProperty('urls');
+        expect(res.body.urls.length).toBe(1);
+        expect(res.body.urls[0]).toHaveProperty(
+          'content',
+          'mock content for testing',
+        );
+      });
+  });
 });

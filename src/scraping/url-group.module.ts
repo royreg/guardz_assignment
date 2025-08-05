@@ -8,12 +8,9 @@ import { UrlGroup } from './urlgroup.entity';
 import { UrlGroupService } from './url-group.service';
 import { UrlService } from './url.service';
 
-
 @Module({
-	imports: [HttpModule,
-		TypeOrmModule.forFeature([Url,UrlGroup]),
-	],
-	controllers: [UrlGroupController],
-	providers: [ScrapingService,UrlGroupService,UrlService]
+  imports: [HttpModule, TypeOrmModule.forFeature([Url, UrlGroup])],
+  controllers: [UrlGroupController],
+  providers: [ScrapingService, UrlGroupService, UrlService],
 })
-export class UrlGroupModule { }
+export class UrlGroupModule {}
