@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { UrlGroup } from './urlgroup.entity';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -27,7 +31,14 @@ export class UrlGroupService {
   }
 
   async findUrlGroupByName(name: string): Promise<UrlGroup | null> {
-    return this.urGrouplRepo.findOne({ where: { name }, relations: ['urls'] });
+    const res = await this.urGrouplRepo.findOne({
+      where: { name },
+      relations: ['urls'],
+    });
+    if (!res) {
+      throw new NotFoundException(`UrlGroup with name ${name} not found`);
+    }
+    return res;
   }
 
   async collectAndPersistGroup(

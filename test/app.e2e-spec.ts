@@ -62,9 +62,13 @@ describe('AppController (e2e)', () => {
         );
       });
   });
-
+  it('should return 404 for trying to get urlgroup that doesnt exists ', () => {
+    return request(app.getHttpServer())
+      .get('/url-group/not_exists')
+      .expect(404);
+  });
   it('should return 400 for trying to create a group that already exists ', () => {
-	// This test relis on sequential execution of tests, as the group 'test' is created in the previous test
+    // This test relis on sequential execution of tests, as the group 'test' is created in the previous test
     return request(app.getHttpServer())
       .post('/url-group/test')
       .send({ urls: ['http://new.com'] })
